@@ -68,12 +68,59 @@ claim NSS is safer outside the fitted range.
 The right panel shows the main practical difference: bootstrapped forwards are a step function that
 jumps at the nodes, while the NSS forward curve is smooth.
 
+## Bond pricing and key-rate risk
+
+`bond_risk.py` prices annual-coupon bonds off the bootstrapped curve and measures rate risk two ways.
+
+**Yield-based.** Under a flat annually compounded yield $y$, modified duration is $-\frac{1}{P}\frac{dP}{dy}$ and
+convexity is $\frac{1}{P}\frac{d^2P}{dy^2}$, so $\Delta P \approx P(-D\,\Delta y + \tfrac12 C\,\Delta y^2)$.
+
+**Curve-based key-rate DV01.** Each market quote (deposit or par swap) is bumped by 1 bp, the curve is
+re-bootstrapped and the bond is repriced (central difference). Because the bumped objects are the
+quoted hedging instruments, the vector of sensitivities feeds a hedge directly: pick $k$ receive-fixed
+par swaps with key-rate DV01 matrix $S$ and solve $\mathrm{krd}_{\text{bond}} + n^\top S = 0$ on those $k$ quotes.
+
+`python run_bond_risk.py` (12y 4.5% annual bond on the synthetic curve above) gives price 99.6188,
+yield 4.5419%, modified duration 9.110.
+
+| Yield shift (bp) | Exact price | Duration error | Duration + convexity error |
+|---|---|---|---|
+| −200 | 120.035 | −2.266 | −0.191 |
+| −100 | 109.236 | −0.542 | −0.023 |
+| +100 | 91.041 | −0.497 | +0.021 |
+| +200 | 83.378 | −1.910 | +0.166 |
+
+Duration alone always undershoots because price is convex in yield. Adding convexity removes
+over 95% of the error at ±100 bp.
+
+Par-quote key rates are concentrated at the quotes bracketing the bond's maturity: essentially all of the 12y bond's
+sensitivity sits in the 10y quote (−0.0455 per bp) and the 15y quote (−0.0470 per bp). This is a property of
+bumping *par* rates under log-linear discount interpolation, not zero rates, and it is why the hedge uses swaps
+at 5, 10 and 15 years.
+
+Hedging $100 of face with receive-fixed par swaps (notional/100 of −0.563 at 10y and −0.434 at 15y; the 5y
+leg is 0.0002), the largest residual key-rate DV01 falls from 0.0470 to 0.00002. Scenario P&L per $100 face
+after re-bootstrapping the full curve:
+
+| Scenario | Unhedged | One 10y swap (parallel hedge) | 5/10/15y key-rate hedge |
+|---|---|---|---|
+| Parallel +50 bp | −4.492 | +0.018 | −0.003 |
+| Steepener (−25 bp short end to +25 bp at 30y) | +0.380 | −0.396 | −0.001 |
+| Hump (+40 bp centred at 10y) | −2.641 | +1.005 | −0.003 |
+
+A single-swap duration hedge neutralises a parallel move but leaves a P&L of about one point of price in the
+hump scenario. The key-rate hedge removes the exposure to every scenario shape tested.
+The hedge ignores carry, bid-offer, and re-hedging as the curve moves.
+
+![Key-rate DV01 and Taylor accuracy](bond_risk.png)
+
 ## Running
 
 ```bash
 pip install -r ../requirements.txt
 pytest -q
 python run_yield_curve.py
+python run_bond_risk.py
 ```
 
 ## Limitations
