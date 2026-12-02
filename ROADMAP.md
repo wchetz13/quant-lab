@@ -11,7 +11,7 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 - [x] **dupire**: local vol from an SVI surface (#7, PR #9)
 - [x] **heston calibration** to an implied vol surface (#3, PR #10): multi-start bounded least squares, kappa/theta identifiability
 - [x] **var-backtest**: VaR/ES forecasters with Kupiec, Christoffersen and Basel backtests (PR #11)
-- [x] **yield-curve**: bootstrapping deposits and par swaps, Nelson–Siegel–Svensson (PR #12)
+- [x] **yield-curve**: bootstrapping deposits and par swaps, Nelson–Siegel–Svensson (PR #12); **bond risk** added: bond pricing, duration/convexity, key-rate DV01 on re-bootstrapped quotes, swap hedge
 - [x] **purged-cv**: purged k-fold with embargo and a leakage study (#14)
 - [x] **portfolio-opt**: mean-variance frontier, risk parity, Black–Litterman, estimation-error study (PR #13)
 - [x] **trees**: CRR/Jarrow–Rudd/Leisen–Reimer binomial, Boyle trinomial, BBS/BBSR, tree Greeks, convergence study
@@ -20,7 +20,7 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 ## Next
 
 1. Heston calibration to a real (downloaded) option chain, once network access allows; compare with the synthetic study
-2. yield-curve: monotone-convex interpolation, multi-curve (OIS discounting + projection), swaption/bond pricing on the curve, real Treasury data
+2. yield-curve: monotone-convex interpolation, multi-curve (OIS discounting + projection), swaption pricing, accrued interest/day counts, real Treasury data
 3. portfolio-opt follow-ups: walk-forward backtest on real ETF returns, turnover/transaction-cost constraints, resampled efficiency, hierarchical risk parity
 4. trees follow-ups: vectorise the BBS last layer, barrier options on trees, discrete dividends, early-exercise boundary plot
 5. garch follow-ups: multi-horizon evaluation, realised-vol proxy, EGARCH, real index data, analytic gradients
