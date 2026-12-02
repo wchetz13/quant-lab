@@ -87,10 +87,64 @@ corporates and EM equity are expected to perform equally.
 The views tilt towards international equity and corporates and away from EM, but the posterior stays near the
 market portfolio instead of jumping to corner solutions.
 
+## Hierarchical risk parity
+
+`hrp.py` implements Hierarchical Risk Parity (López de Prado, 2016), which allocates without inverting $\Sigma$:
+
+1. Convert correlations to the metric distance $d_{ij}=\sqrt{(1-\rho_{ij})/2}$ and cluster (single linkage).
+2. *Quasi-diagonalise*: order assets by the dendrogram leaves so similar assets are adjacent.
+3. *Recursive bisection*: split each cluster in two; give the half with cluster variance $V_L$ the share
+   $\alpha = 1 - V_L/(V_L+V_R)$, where each half's variance is that of its own inverse-variance portfolio.
+
+Weights are long-only and sum to one. Tests cover: reduction to inverse variance for uncorrelated assets, the
+two-asset closed form, permutation invariance, correct grouping of correlated blocks, and a rank-deficient
+covariance on which $\Sigma^{-1}$-based methods fail.
+
+`python run_hrp.py` compares allocators on a synthetic 12-asset universe (three correlated blocks of four,
+block volatilities 18% / 10% / 5%). 1000 trials; each draws returns from the true covariance, estimates it,
+builds weights, and scores them with the **true** covariance. The gap column is the L1 distance of the true
+risk contributions from equal risk contribution (0 = perfect risk parity).
+
+![HRP study](hrp.png)
+
+24 monthly observations (2 per asset):
+
+| Strategy | Mean true vol % | 95th pct vol % | Mean max weight % | Mean short % | Risk-contribution gap |
+|---|---|---|---|---|---|
+| Min variance (sample, unconstrained) | 4.38 | 5.58 | 97.8 | 96.4 | 1.759 |
+| Min variance (Ledoit–Wolf) | 4.07 | 4.50 | 29.0 | 13.6 | 0.984 |
+| Min variance (long-only) | 3.66 | 4.08 | 63.3 | 0.0 | 1.415 |
+| Risk parity | 4.77 | 5.25 | 18.4 | 0.0 | 0.229 |
+| Inverse variance | 3.94 | 4.15 | 29.2 | 0.0 | 0.689 |
+| HRP | 4.00 | 4.33 | 31.0 | 0.0 | 0.726 |
+| Equal weight | 7.21 | 7.21 | 8.3 | 0.0 | 0.789 |
+
+120 monthly observations (10 per asset):
+
+| Strategy | Mean true vol % | 95th pct vol % | Mean max weight % | Mean short % | Risk-contribution gap |
+|---|---|---|---|---|---|
+| Min variance (sample, unconstrained) | 3.28 | 3.40 | 87.2 | 50.2 | 2.023 |
+| Min variance (Ledoit–Wolf) | 3.38 | 3.51 | 53.6 | 24.3 | 1.580 |
+| Min variance (long-only) | 3.43 | 3.50 | 66.4 | 0.0 | 1.412 |
+| Risk parity | 4.73 | 4.91 | 17.7 | 0.0 | 0.096 |
+| Inverse variance | 3.90 | 3.98 | 28.8 | 0.0 | 0.660 |
+| HRP | 3.98 | 4.17 | 30.2 | 0.0 | 0.678 |
+| Equal weight | 7.21 | 7.21 | 8.3 | 0.0 | 0.789 |
+
+Honest reading: HRP does **not** beat minimum variance when data are plentiful (3.98% vs 3.28–3.43% true
+volatility at 120 observations) and is within about 0.1 percentage points of plain inverse variance here, because
+this universe's blocks differ mainly in volatility, which inverse variance already captures. Its advantage shows
+up when the sample is short: with 24 observations the unconstrained minimum-variance portfolio is badly
+overfit (4.38% mean, 5.58% at the 95th percentile, 96% of capital short) while HRP stays at 4.00%, always
+long-only and diversified. Long-only minimum variance is the strongest competitor in the short-sample case,
+at the price of a 63% average largest position. Equal risk contribution (risk parity) is the only method that
+actually delivers near-equal risk, at higher volatility.
+
 ## Running
 
 ```bash
 pip install -r ../requirements.txt
 python run_portfolio_opt.py
+python run_hrp.py
 pytest -q
 ```
