@@ -82,16 +82,72 @@ gamma and theta). The delta and gamma at that boundary are read from nodes that 
 exercise region, so they are exact there but jump discontinuously nearby; near the exercise
 boundary tree gamma is unreliable.
 
-## Tests (`test_trees.py`)
+## Barrier options (`barrier.py`)
 
-24 tests: convergence to Black–Scholes for every method and both option types, matching the
+`barrier_price` is the Reiner–Rubinstein closed form for continuously monitored barriers (all eight
+call/put, up/down, in/out combinations, zero rebate; $\text{in}+\text{out}=\text{vanilla}$ is tested for
+several strikes). `barrier_tree_price` prices the knock-out on a lattice and gets the knock-in as
+vanilla minus knock-out.
+
+A tree only checks the barrier at nodes, so it prices a *discretely* monitored option and misses
+excursions between steps: the naive tree **over-prices knock-outs** and converges only like
+$O(1/\sqrt{n})$. Three schemes are compared:
+
+| Scheme | Idea |
+|---|---|
+| `naive` | CRR tree, kill nodes at or beyond $H$ |
+| `bgk` | Broadie–Glasserman–Kou: move the barrier toward the spot by $e^{\pm\beta\sigma\sqrt{\Delta t}}$, $\beta\approx0.5826$ |
+| `ritchken` | Trinomial with stretch $\lambda\ge1$ chosen so $H$ sits exactly on a node layer: $\lambda\sigma\sqrt{\Delta t}\cdot N=\ln(S/H)$ |
+
+Reproduce with `python trees/run_barrier.py`. $S=K=100,\ T=1,\ r=5\%,\ q=2\%,\ \sigma=25\%$; signed
+error is tree minus closed form.
+
+**Down-and-out call, $H=90$** (closed form 8.138811):
+
+| n | naive | bgk | ritchken |
+|---:|---:|---:|---:|
+| 25 | +1.57516 | -0.19726 | +0.01714 |
+| 100 | +0.76182 | -0.24358 | +0.00418 |
+| 400 | +0.29877 | -0.24227 | +0.00104 |
+| 800 | +0.03045 | +0.03045 | +0.00047 |
+| 1600 | +0.03856 | +0.03856 | +0.00026 |
+
+**Up-and-out call, $H=125$** (closed form 1.308133):
+
+| n | naive | bgk | ritchken |
+|---:|---:|---:|---:|
+| 25 | +0.39431 | -0.30598 | -0.10410 |
+| 100 | +0.02044 | +0.02044 | -0.02623 |
+| 400 | +0.01676 | +0.01676 | -0.00615 |
+| 800 | +0.11718 | -0.04158 | -0.00295 |
+| 1600 | +0.03011 | +0.03011 | -0.00149 |
+
+![Barrier convergence](barrier_convergence.png)
+
+- Ritchken's error is smooth and roughly halves each time $n$ doubles ($O(1/n)$), and by $n=1600$ it is
+  one to two orders of magnitude below the others (it is not better at every small $n$, e.g.
+  the up-and-out call at $n=100$).
+- The naive error is erratic: it depends on how far the barrier sits from the nearest node layer
+  and jumps as $n$ changes (the barrier-position problem), not just on $n$.
+- BGK is only a *continuous-monitoring* correction: on a binomial lattice the shifted barrier
+  often lands in the same node layer as the original (BGK equals naive in the rows where the two
+  columns match), and when it does cross a layer it can overshoot. It works for Monte Carlo with
+  discrete monitoring; on a tree the barrier must be aligned with the nodes, which is what
+  Ritchken's stretch does.
+
+## Tests (`test_trees.py`, `test_barrier.py`)
+
+24 tests in `test_trees.py`: convergence to Black–Scholes for every method and both option types, matching the
 risk-neutral mean, put–call parity on the European tree, American $\ge$ European and $\ge$
 intrinsic, American call without dividends equals European, deep ITM put equals intrinsic,
 binomial and trinomial agreeing on an American put, the ~6.09 American put benchmark, Greeks vs
 finite differences of Black–Scholes, monotonicity in volatility, and input validation.
 
+`test_barrier.py` (25 tests) checks in+out=vanilla for all eight types and three strikes, the far-barrier limit, the closed form against a Brownian-bridge Monte Carlo, Ritchken convergence and error decay, the naive tree over-pricing knock-outs, in/out parity on every lattice, and input validation.
+
 ```bash
 pip install -r requirements.txt
 pytest -q trees
 python trees/run_trees.py
+python trees/run_barrier.py
 ```
