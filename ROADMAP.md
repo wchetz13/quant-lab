@@ -16,6 +16,7 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 - [x] **portfolio-opt**: mean-variance frontier, risk parity, Black–Litterman, estimation-error study (PR #13)
 - [x] **trees**: CRR/Jarrow–Rudd/Leisen–Reimer binomial, Boyle trinomial, BBS/BBSR, tree Greeks, convergence study
 - [x] **garch**: GARCH/GJR-GARCH MLE (normal/t), term-structure forecasts, QLIKE/MSE/Diebold–Mariano out-of-sample study (PR #17)
+- [x] **garch: EGARCH + multi-horizon** — EGARCH(1,1) with exact h-step variance forecasts and a cumulative-variance QLIKE study (this PR)
 
 ## Next
 
@@ -23,6 +24,6 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 2. yield-curve: monotone-convex interpolation, multi-curve (OIS discounting + projection), swaption/bond pricing on the curve, real Treasury data
 3. portfolio-opt follow-ups: walk-forward backtest on real ETF returns, turnover/transaction-cost constraints, resampled efficiency, hierarchical risk parity
 4. trees follow-ups: vectorise the BBS last layer, barrier options on trees, discrete dividends, early-exercise boundary plot
-5. garch follow-ups: multi-horizon evaluation, realised-vol proxy, EGARCH, real index data, analytic gradients
+5. garch follow-ups: realised-vol proxy, real index data, analytic gradients, multi-seed averaging of the horizon study (multi-horizon evaluation and EGARCH done, see PR)
 6. Pairs trading with cointegration; Kelly sizing; Fama–French regressions
 7. Showcase finished projects on willhetzinger.github.io (the profile README is live; keep its featured table current)
