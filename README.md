@@ -17,6 +17,7 @@ independent methods, and no-arbitrage conditions.
 | [portfolio-opt](portfolio-opt/) | Mean-variance frontier (closed form and long-only), risk parity via Spinu's convex formulation, Black–Litterman, and a Monte Carlo study of estimation error with Ledoit–Wolf shrinkage |
 | [trees](trees/) | Binomial (CRR, Jarrow–Rudd, Leisen–Reimer) and trinomial trees, Broadie–Detemple smoothing with Richardson extrapolation, tree Greeks, and a convergence study against Black–Scholes |
 | [garch](garch/) | GARCH and GJR-GARCH maximum likelihood with Gaussian and Student-t innovations, multi-step forecasts, and an out-of-sample comparison with rolling-window and EWMA baselines using QLIKE, Mincer–Zarnowitz and Diebold–Mariano tests |
+| [execution](execution/) | Almgren–Chriss optimal execution: closed-form mean–variance liquidation schedules, the efficient frontier of execution cost vs risk, a numerical solver with power-law impact, and Monte Carlo validation of the cost moments |
 
 ## Running the tests
 
