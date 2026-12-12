@@ -16,6 +16,7 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 - [x] **portfolio-opt**: mean-variance frontier, risk parity, Black–Litterman, estimation-error study (PR #13)
 - [x] **trees**: CRR/Jarrow–Rudd/Leisen–Reimer binomial, Boyle trinomial, BBS/BBSR, tree Greeks, convergence study
 - [x] **garch**: GARCH/GJR-GARCH MLE (normal/t), term-structure forecasts, QLIKE/MSE/Diebold–Mariano out-of-sample study (PR #17)
+- [x] **jump-diffusion**: Merton and Kou models, series/COS/Monte Carlo pricers, smile study (step 1; calibration and Bates still to do)
 
 ## Next
 
@@ -26,3 +27,4 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 5. garch follow-ups: multi-horizon evaluation, realised-vol proxy, EGARCH, real index data, analytic gradients
 6. Pairs trading with cointegration; Kelly sizing; Fama–French regressions
 7. Showcase finished projects on willhetzinger.github.io (the profile README is live; keep its featured table current)
+8. jump-diffusion follow-ups: calibrate Merton/Kou to a surface and compare with Heston; Bates (Heston + jumps) via the same COS pricer
