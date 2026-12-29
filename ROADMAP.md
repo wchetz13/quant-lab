@@ -17,6 +17,10 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 - [x] **trees**: CRR/Jarrow–Rudd/Leisen–Reimer binomial, Boyle trinomial, BBS/BBSR, tree Greeks, convergence study
 - [x] **garch**: GARCH/GJR-GARCH MLE (normal/t), term-structure forecasts, QLIKE/MSE/Diebold–Mariano out-of-sample study (PR #17)
 
+## In review
+
+- **hawkes**: univariate exponential-kernel Hawkes: Ogata simulation, O(N) likelihood, MLE, time-rescaling KS, Fano factor study (this PR)
+
 ## Next
 
 1. Heston calibration to a real (downloaded) option chain, once network access allows; compare with the synthetic study
@@ -26,3 +30,4 @@ Running backlog for quant-lab. Issue numbers refer to this repository. Pending P
 5. garch follow-ups: multi-horizon evaluation, realised-vol proxy, EGARCH, real index data, analytic gradients
 6. Pairs trading with cointegration; Kelly sizing; Fama–French regressions
 7. Showcase finished projects on willhetzinger.github.io (the profile README is live; keep its featured table current)
+8. hawkes follow-ups: bivariate buy/sell Hawkes, power-law kernel, intraday seasonality, fit to real trade timestamps, Hawkes-based jump clustering in returns
