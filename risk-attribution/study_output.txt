@@ -1,0 +1,14 @@
+99% ES  Gaussian model: 2.0948%   t(4) truth (4M scenarios): 2.9091%
+asset        weight  vol share  Gauss ES  true ES
+Equity          40%      41.1%     41.1%    41.0%
+HY credit       20%      30.2%     30.2%    30.3%
+Treasuries      30%      13.1%     13.1%    13.1%
+Commodity       10%      15.6%     15.6%    15.7%
+
+std. dev. of estimated ES share across 200 samples
+n=  1,000  0.057  0.045  0.053  0.041
+n=  2,500  0.039  0.031  0.040  0.027
+n=  5,000  0.026  0.020  0.024  0.017
+n= 10,000  0.017  0.014  0.017  0.012
+n= 25,000  0.012  0.010  0.013  0.008
+n=100,000  0.006  0.005  0.006  0.005
